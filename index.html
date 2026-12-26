@@ -92,11 +92,6 @@ html,body{margin:0;background:#050005}
     }
   }
 }
-@media(prefers-reduced-motion:reduce){
-  .dp-face *{transition:none!important;animation:none!important}
-  .dp-face .dp-logo:hover span{transform:none}
-  .dp-face .dp-key:is(:hover,:active){translate:none}
-}
 
 /* Keep the live 8px page margin plus 20px button margins.
    Only the vertical measurements adapt to fit eight links. */
@@ -146,7 +141,6 @@ html,body{margin:0;background:#050005}
 (()=>{
 const root=document.getElementById('dp-clean');
 const face=root.querySelector('.dp-face');
-const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const items=[...face.querySelectorAll('.dp-logo,.dp-key')];
 const motions=new Set();
 function stop(){
@@ -155,7 +149,7 @@ function stop(){
   face.querySelectorAll('.dp-glint').forEach(el=>el.remove());
 }
 function play(el,frames,duration,easing='ease-out'){
-  if(calm.matches||!el.animate)return;
+  if(!el.animate)return;
   const animation=el.animate(frames,{duration,easing});
   motions.add(animation);
   animation.onfinish=animation.oncancel=()=>{
@@ -184,7 +178,7 @@ function glint(el,x,y,size,ms){
 }
 function replay(){
   stop();
-  if(calm.matches||!face.animate||!face.offsetWidth)return;
+  if(!face.animate||!face.offsetWidth)return;
   const ms=Number(face.dataset.duration)||560;
   glint(items[0],.91,.16,.047,ms);
   glint(items[1],.06,0,.029,ms);
@@ -201,7 +195,9 @@ function replay(){
 }
 face.addEventListener('pointerdown',stop,true);
 face.addEventListener('keydown',stop,true);
-calm.addEventListener('change',stop);
+window.addEventListener('keydown',event=>{
+  if(event.key==='Escape')stop();
+});
 for(const item of items)item.addEventListener('click',()=>{
   stop();
   play(item,[{transform:'none'},{offset:.19,transform:'scale(1.04,.84)'},{offset:.48,transform:'scale(.95,1.11)'},{offset:.74,transform:'scale(1.02,.96)'},{transform:'none'}],450,'ease-in-out');
